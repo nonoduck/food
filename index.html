@@ -3,98 +3,51 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>荒島求生：營養大作戰 (完美多點觸控版)</title>
+    <title>荒島求生：營養大作戰 (v5.0 最終細膩版)</title>
     <style>
         body { 
-            margin: 0; 
-            font-family: 'Microsoft JhengHei', sans-serif; 
-            overflow: hidden; 
-            background-color: #87CEEB; 
-            /* 關鍵：停止瀏覽器的預設觸控行為，如捲動、縮放 */
-            touch-action: none;
+            margin: 0; font-family: 'Microsoft JhengHei', sans-serif; 
+            overflow: hidden; background-color: #87CEEB; touch-action: none;
         }
-        
         #game-area { position: relative; width: 100vw; height: 100vh; }
-        
-        /* 沙灘背景 */
         .sand { position: absolute; bottom: 0; width: 100%; height: 35%; background-color: #F4A460; z-index: 0; }
         
-        /* 背包/投放區 */
         #drop-zone {
-            position: absolute;
-            bottom: 20px;
-            left: 50%;
-            transform: translateX(-50%);
-            width: 60%; 
-            height: 25vh;
-            background-color: #8B4513;
-            border-radius: 20px 20px 0 0;
-            border: 5px dashed #FFF;
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            color: white;
-            font-size: 2rem;
-            z-index: 1;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
-            pointer-events: none; /* 讓拖曳事件能穿透偵測，但這裡我們用座標判定，所以沒差 */
+            position: absolute; bottom: 20px; left: 50%; transform: translateX(-50%);
+            width: 60%; height: 25vh; background-color: #8B4513;
+            border-radius: 20px 20px 0 0; border: 5px dashed #FFF;
+            display: flex; justify-content: center; align-items: center;
+            color: white; font-size: 2rem; z-index: 1;
+            box-shadow: 0 -5px 20px rgba(0,0,0,0.3); pointer-events: none;
         }
         
-        #header {
-            position: absolute; top: 20px; width: 100%; text-align: center; z-index: 10; pointer-events: none;
-        }
+        #header { position: absolute; top: 20px; width: 100%; text-align: center; z-index: 10; pointer-events: none; }
         #timer { 
             font-size: 3rem; font-weight: bold; color: #D32F2F; background: white; 
             padding: 10px 30px; border-radius: 50px; display: inline-block; 
             box-shadow: 0 4px 6px rgba(0,0,0,0.2); pointer-events: auto; 
         }
         
-        /* 食物物件 */
         .food-item {
-            position: absolute;
-            width: 80px; 
-            height: 80px;
-            border-radius: 12px;
-            cursor: grab;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-            align-items: center;
-            font-size: 0.9rem;
-            font-weight: bold;
-            text-align: center;
-            user-select: none;
-            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
-            z-index: 5;
-            transition: transform 0.1s; /* 僅用於點擊效果，拖曳時會移除此屬性以求流暢 */
-            background-color: white;
-            will-change: transform, left, top;
-            /* 重要：確保物件本身能接收觸控 */
-            touch-action: none; 
+            position: absolute; width: 80px; height: 80px; border-radius: 12px;
+            cursor: grab; display: flex; flex-direction: column; justify-content: center; align-items: center;
+            font-size: 0.9rem; font-weight: bold; text-align: center; user-select: none;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3); z-index: 5;
+            transition: transform 0.1s; background-color: white;
+            will-change: transform, left, top; touch-action: none; 
         }
         
-        /* 類別樣式 */
         .type-junk { background-color: #FFEBEE; border: 2px solid #E57373; color: #b71c1c; }
         .type-healthy { background-color: #E8F5E9; border: 2px solid #66BB6A; color: #1b5e20; }
         .type-meat { background-color: #FFF8E1; border: 2px solid #FFCA28; color: #e65100; }
         
-        /* 大魔王問號箱 */
         .type-mystery { 
             background: radial-gradient(circle, #FFD700 0%, #FFA000 100%); 
-            border: 4px solid #FFF; 
-            color: #FFF; 
-            font-size: 3rem; 
-            width: 100px; 
-            height: 100px;
-            box-shadow: 0 0 15px #FFD700;
-            animation: pulse 1.5s infinite;
-            z-index: 50;
+            border: 4px solid #FFF; color: #FFF; font-size: 3rem; 
+            width: 100px; height: 100px; box-shadow: 0 0 15px #FFD700;
+            animation: pulse 1.5s infinite; z-index: 50;
         }
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.1); box-shadow: 0 0 25px #FFD700; }
-            100% { transform: scale(1); }
-        }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.1); box-shadow: 0 0 25px #FFD700; } 100% { transform: scale(1); } }
 
         #toast-msg {
             position: fixed; top: 40%; left: 50%; transform: translate(-50%, -50%);
@@ -103,17 +56,16 @@
             display: none; z-index: 2000; text-align: center; pointer-events: none;
         }
         
-        /* 結算畫面 */
         #result-modal {
             display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
             background: rgba(0,0,0,0.9); z-index: 300;
             justify-content: flex-start; align-items: center;
             flex-direction: column; color: white; padding-top: 20px; overflow-y: auto;
-            touch-action: pan-y; /* 允許垂直滑動 */
+            touch-action: pan-y;
         }
         #result-content { width: 85%; max-width: 900px; text-align: center; padding-bottom: 50px; }
         #result-title { font-size: 3.5rem; margin-bottom: 10px; color: #FFD700; }
-        #result-desc { font-size: 1.5rem; margin-bottom: 20px; }
+        #result-desc { font-size: 1.5rem; margin-bottom: 20px; line-height: 1.6; }
         
         .summary-box { display: flex; justify-content: space-around; background: rgba(255,255,255,0.1); padding: 15px; border-radius: 10px; margin-bottom: 20px; font-size: 1.2rem; }
         .highlight-red { color: #ff5252; font-weight: bold; }
@@ -133,7 +85,6 @@
     <div id="header">
         <div id="timer">點擊開始</div>
     </div>
-    
     <div class="sand"></div>
     <div id="drop-zone">拖到這裡 (生存背包)</div>
     <div id="toast-msg">提示訊息</div>
@@ -142,12 +93,10 @@
         <div id="result-content">
             <div id="result-title">結局</div>
             <div id="result-desc">描述</div>
-            
             <div class="summary-box">
                 <div class="stat-item" id="cal-stat">熱量: 0</div>
                 <div class="stat-item" id="sod-stat">鈉含量: 0</div>
             </div>
-
             <h3>背包清單：</h3>
             <table id="details-table">
                 <thead><tr><th>食物名稱</th><th>熱量</th><th>鈉含量</th></tr></thead>
@@ -169,6 +118,8 @@
     let isPlaying = false;
     let score = { calories: 0, sodium: 0 };
     let collectedItemsList = []; 
+    // 用來追蹤是否使用了神秘箱的減鈉功能
+    let usedMysteryReduction = false;
 
     const foods = [
         { name: "麻辣鍋", cal: 800, sod: 2500, type: "type-junk" },
@@ -197,16 +148,13 @@
 
     function initGame() {
         const gameArea = document.getElementById('game-area');
-        
         for(let i=0; i < ITEM_COUNT; i++) {
             let foodData = foods[Math.floor(Math.random() * foods.length)];
             createFoodElement(foodData, i);
         }
-
         for(let i=0; i < MYSTERY_COUNT; i++) {
             createMysteryElement(i);
         }
-        
         document.getElementById('timer').onclick = startGame;
     }
 
@@ -220,7 +168,6 @@
         el.dataset.type = "normal";
         el.id = 'food-' + index;
         placeElementRandomly(el);
-        // 使用新的觸控邏輯綁定
         addMultiTouchLogic(el);
         document.getElementById('game-area').appendChild(el);
     }
@@ -240,19 +187,15 @@
         const screenW = window.innerWidth;
         const screenH = window.innerHeight;
         let x = Math.random() * (screenW - 90); 
-        
         let y;
         if (Math.random() > 0.3) {
-            let minH = screenH * 0.35; 
-            let maxH = screenH * 0.70; 
+            let minH = screenH * 0.35; let maxH = screenH * 0.70; 
             y = minH + Math.random() * (maxH - minH);
         } else {
-            let minH = screenH * 0.05;
-            let maxH = screenH * 0.35;
+            let minH = screenH * 0.05; let maxH = screenH * 0.35;
             y = minH + Math.random() * (maxH - minH);
         }
-        el.style.left = x + 'px';
-        el.style.top = y + 'px';
+        el.style.left = x + 'px'; el.style.top = y + 'px';
         el.style.transform = `rotate(${(Math.random()-0.5)*45}deg)`;
     }
 
@@ -261,7 +204,6 @@
         isPlaying = true;
         document.getElementById('timer').onclick = null;
         document.getElementById('timer').style.cursor = "default";
-        
         let timerId = setInterval(() => {
             timeLeft--;
             document.getElementById('timer').innerText = timeLeft + "秒";
@@ -272,83 +214,52 @@
         }, 1000);
     }
 
-    // --- 關鍵修正：真正的多點觸控邏輯 ---
     function addMultiTouchLogic(el) {
-        // 分開處理滑鼠與觸控，避免混亂
-        
-        // 1. 滑鼠 (給老師電腦測試用)
+        // 滑鼠
         el.addEventListener('mousedown', (e) => {
             if (!isPlaying) return;
             e.preventDefault();
-            let startX = e.clientX;
-            let startY = e.clientY;
-            let initialLeft = parseFloat(el.style.left);
-            let initialTop = parseFloat(el.style.top);
+            let startX = e.clientX; let startY = e.clientY;
+            let initialLeft = parseFloat(el.style.left); let initialTop = parseFloat(el.style.top);
             el.style.zIndex = 2000;
-            
             const onMouseMove = (moveEvent) => {
-                let dx = moveEvent.clientX - startX;
-                let dy = moveEvent.clientY - startY;
-                el.style.left = (initialLeft + dx) + 'px';
-                el.style.top = (initialTop + dy) + 'px';
+                let dx = moveEvent.clientX - startX; let dy = moveEvent.clientY - startY;
+                el.style.left = (initialLeft + dx) + 'px'; el.style.top = (initialTop + dy) + 'px';
             };
-            
             const onMouseUp = () => {
                 window.removeEventListener('mousemove', onMouseMove);
                 window.removeEventListener('mouseup', onMouseUp);
-                el.style.zIndex = 5;
-                checkDrop(el);
+                el.style.zIndex = 5; checkDrop(el);
             };
-            
-            window.addEventListener('mousemove', onMouseMove);
-            window.addEventListener('mouseup', onMouseUp);
+            window.addEventListener('mousemove', onMouseMove); window.addEventListener('mouseup', onMouseUp);
         });
-
-        // 2. 觸控 (針對電子白板的多點優化)
+        // 觸控
         el.addEventListener('touchstart', (e) => {
             if (!isPlaying) return;
-            e.preventDefault(); // 防止滾動與點擊穿透
-            
-            // 抓取「這一根」按下的手指
-            let touch = e.changedTouches[0];
-            let touchID = touch.identifier; // 記住這根手指的 ID
-            
-            let startX = touch.clientX;
-            let startY = touch.clientY;
-            let initialLeft = parseFloat(el.style.left);
-            let initialTop = parseFloat(el.style.top);
-            
-            el.style.zIndex = 2000;
-            el.style.transition = 'none'; // 拖曳時移除動畫以提升效能
-            el.style.transform = `scale(1.1) rotate(0deg)`;
-
+            e.preventDefault();
+            let touch = e.changedTouches[0]; let touchID = touch.identifier;
+            let startX = touch.clientX; let startY = touch.clientY;
+            let initialLeft = parseFloat(el.style.left); let initialTop = parseFloat(el.style.top);
+            el.style.zIndex = 2000; el.style.transition = 'none'; el.style.transform = `scale(1.1) rotate(0deg)`;
             const onTouchMove = (moveEvent) => {
-                // 在所有移動的手指中，尋找 ID 符合的那一根
                 for (let i = 0; i < moveEvent.changedTouches.length; i++) {
                     let movingTouch = moveEvent.changedTouches[i];
                     if (movingTouch.identifier === touchID) {
-                        let dx = movingTouch.clientX - startX;
-                        let dy = movingTouch.clientY - startY;
-                        el.style.left = (initialLeft + dx) + 'px';
-                        el.style.top = (initialTop + dy) + 'px';
-                        break; // 找到就停止迴圈
+                        let dx = movingTouch.clientX - startX; let dy = movingTouch.clientY - startY;
+                        el.style.left = (initialLeft + dx) + 'px'; el.style.top = (initialTop + dy) + 'px';
+                        break;
                     }
                 }
             };
-
             const onTouchEnd = (endEvent) => {
                 for (let i = 0; i < endEvent.changedTouches.length; i++) {
                     if (endEvent.changedTouches[i].identifier === touchID) {
-                        // 移除監聽器
                         window.removeEventListener('touchmove', onTouchMove);
                         window.removeEventListener('touchend', onTouchEnd);
-                        el.style.zIndex = 5;
-                        checkDrop(el);
+                        el.style.zIndex = 5; checkDrop(el);
                     }
                 }
             };
-
-            // 綁定到 window 以防止拖太快出界
             window.addEventListener('touchmove', onTouchMove, {passive: false});
             window.addEventListener('touchend', onTouchEnd);
         });
@@ -358,23 +269,17 @@
         const dropZone = document.getElementById('drop-zone');
         const dzRect = dropZone.getBoundingClientRect();
         const elRect = el.getBoundingClientRect();
-        let elCenterX = elRect.left + elRect.width/2;
-        let elCenterY = elRect.top + elRect.height/2;
+        let elCenterX = elRect.left + elRect.width/2; let elCenterY = elRect.top + elRect.height/2;
 
         if (elCenterX > dzRect.left && elCenterX < dzRect.right &&
             elCenterY > dzRect.top && elCenterY < dzRect.bottom) {
-            
             handleItemEffect(el);
-            
-            el.style.transition = "0.2s";
-            el.style.transform = "scale(0)";
+            el.style.transition = "0.2s"; el.style.transform = "scale(0)";
             setTimeout(() => el.remove(), 200);
-            
             dropZone.style.backgroundColor = "#A0522D";
             setTimeout(() => dropZone.style.backgroundColor = "#8B4513", 100);
         } else {
-            el.style.transition = "transform 0.1s";
-            el.style.transform = `rotate(${Math.random()*45-22}deg)`;
+            el.style.transition = "transform 0.1s"; el.style.transform = `rotate(${Math.random()*45-22}deg)`;
         }
     }
 
@@ -382,29 +287,26 @@
         if (el.dataset.type === "mystery") {
             let isLucky = Math.random() > 0.5; 
             if (isLucky) {
+                usedMysteryReduction = true; // 標記有用到好運
                 score.sodium = Math.max(0, score.sodium - 3000);
                 showToast("✨ 營養大師：鈉含量-3000！", "#4CAF50");
                 collectedItemsList.push({ name: "★神祕好運箱★", cal: 0, sod: -3000 });
             } else {
-                score.calories = 0;
-                score.sodium = 0;
-                collectedItemsList = []; 
+                score.calories = 0; score.sodium = 0;
+                collectedItemsList = []; usedMysteryReduction = false;
                 collectedItemsList.push({ name: "💀 背包破洞 💀", cal: 0, sod: 0 }); 
                 showToast("💥 背包破洞！東西全掉了！", "#f44336");
             }
         } else {
-            let cal = parseInt(el.dataset.cal);
-            let sod = parseInt(el.dataset.sod);
-            score.calories += cal;
-            score.sodium += sod;
+            let cal = parseInt(el.dataset.cal); let sod = parseInt(el.dataset.sod);
+            score.calories += cal; score.sodium += sod;
             collectedItemsList.push({ name: el.dataset.name, cal: cal, sod: sod });
         }
     }
 
     function showToast(msg, color) {
         let t = document.getElementById('toast-msg');
-        t.innerText = msg;
-        t.style.backgroundColor = color;
+        t.innerText = msg; t.style.backgroundColor = color;
         t.style.display = 'block';
         setTimeout(() => t.style.display = 'none', 1500);
     }
@@ -414,27 +316,66 @@
         let resultTitle = "", resultDesc = "", color = "#FFF";
         let calPercent = (score.calories / TARGET_CAL) * 100;
         let sodPercent = (score.sodium / TARGET_SODIUM) * 100;
+        
+        // 檢查有沒有拿水
+        let hasWater = collectedItemsList.some(item => item.name === "礦泉水");
 
+        // 失敗結局
         if (score.calories === 0 && collectedItemsList.length > 0) {
             resultTitle = "結局 E：一場空...";
             resultDesc = "太倒楣了！背包在最後關頭破掉了，你們什麼都沒帶走。";
             color = "#B0BEC5";
         } else if (sodPercent > 120) {
             resultTitle = "結局 B：高血壓危機！";
-            resultDesc = "鈉含量嚴重超標！為了搶口味重的食物，導致組員極度口渴、水腫。";
+            resultDesc = "🔴 失敗！鈉含量嚴重超標！為了搶口味重的食物，導致組員極度口渴、水腫。";
             color = "#FF5252"; 
         } else if (calPercent > 120) {
             resultTitle = "結局 A：全員發福！";
-            resultDesc = "熱量爆表！吃得太好，大家都胖了一圈。";
+            resultDesc = "🟠 失敗！熱量爆表！雖然不會餓死，但大家都吃太胖跑不動，木筏都要沈下去了。";
             color = "#FFA726"; 
         } else if (calPercent < 80) {
             resultTitle = "結局 C：虛弱無力...";
-            resultDesc = "熱量不足！挑食過頭，能量不夠。";
+            resultDesc = "⚪ 失敗！熱量不足！挑食過頭，能量不夠，組員蓋房子蓋到一半就暈倒了。";
             color = "#9E9E9E"; 
-        } else {
-            resultTitle = "結局 D：生存大師！";
-            resultDesc = "太完美了！熱量充足且鈉含量適中。健康又開心！";
-            color = "#69F0AE"; 
+        } 
+        // --- 成功結局的細膩分支 (Survival Master Variations) ---
+        else {
+            // 基礎是綠色
+            color = "#69F0AE";
+            
+            // 情況 1: 完美 (熱量適中, 鈉含量漂亮, 且有喝水)
+            if (calPercent >= 90 && calPercent <= 110 && sodPercent < 90 && hasWater) {
+                resultTitle = "結局 D-1：傳說級生存大師！";
+                resultDesc = "🏆 太完美了！你們不只逃離荒島，身體狀況還比出發前更好！飲食均衡還有記得喝水，老師給你們打100分！";
+                color = "#00E676"; // 更亮的綠
+            } 
+            // 情況 2: 沒拿水 或 鈉含量偏高 (100%~120%)
+            else if (!hasWater || sodPercent > 100) {
+                resultTitle = "結局 D-2：口渴的倖存者";
+                resultDesc = "✅ 成功逃離！但是...大家嘴巴好乾喔！\n" + 
+                             (!hasWater ? "你們雖然熱量足夠，但忘了拿「礦泉水」！" : "你們雖然沒爆表，但加工食品還是吃太多了。") + 
+                             "\n回去記得要多喝水排毒喔！";
+            }
+            // 情況 3: 熱量低空飛過 (80%~90%)
+            else if (calPercent < 90) {
+                resultTitle = "結局 D-3：飢餓的倖存者";
+                resultDesc = "✅ 成功逃離！但是肚子有點餓...你們的熱量只剛好夠活下來，稍微有點沒力氣。\n下次可以多拿一條地瓜或香蕉會更有活力！";
+            }
+            // 情況 4: 熱量偏高 (110%~120%)
+            else if (calPercent > 110) {
+                resultTitle = "結局 D-4：飽嘟嘟的倖存者";
+                resultDesc = "✅ 成功逃離！但是肚子有點撐...你們吃得非常豐盛，差一點就要變胖了。\n下次零食可以少拿一包，多留點空間給蔬菜！";
+            }
+            // 情況 5: 靠運氣過關 (如果數值很爛但因為 mystery box 扣掉才過)
+            else if (usedMysteryReduction && sodPercent > 80) {
+                resultTitle = "結局 D-5：強運倖存者";
+                resultDesc = "✅ 險勝！其實你們原本吃的鈉含量超標了，全靠撿到「神祕好運箱」幫你們代謝掉！\n現實生活中可沒有這種魔法，下次要自己注意標示喔！";
+            }
+            // 預設成功
+            else {
+                resultTitle = "結局 D：生存大師！";
+                resultDesc = "🎉 恭喜！熱量充足且鈉含量適中。組員們健康又開心，成功逃離荒島！";
+            }
         }
 
         document.getElementById('result-title').innerText = resultTitle;
